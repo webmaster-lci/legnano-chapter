@@ -134,7 +134,6 @@ main>section.blk:first-child{border-top:0}
 .blk-head p{margin:4px 0 0;color:var(--muted);max-width:58ch}
 h3.sub-t{font:600 24px/1.15 var(--cond);margin:28px 0 8px}
 
-.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:4px 18px;margin-top:10px}
 .ev .act{display:inline-block;margin-top:10px;font:600 15px var(--cond);color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--amber);text-decoration-thickness:2px}
 
 .two{display:grid;grid-template-columns:1.6fr 1fr;gap:56px;margin-top:20px}
@@ -192,14 +191,13 @@ footer.site a{color:var(--muted)}
   .menu{order:3;width:100%;margin-left:0;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}
   .hero,.two{grid-template-columns:1fr;gap:32px}
   .hero .odo-wrap{max-width:560px}
-  .evgrid{grid-template-columns:repeat(2,1fr)}
   .runs,.docs{grid-template-columns:repeat(2,1fr)}
 }
 /* ---------- SMARTPHONE (fino a 760px): menu ☰ ---------- */
 @media (max-width:760px){
   .wrap{padding:0 18px}
   header.site .wrap{flex-wrap:nowrap;padding-top:0;min-height:64px}
-  .evgrid,.docs{grid-template-columns:1fr}
+  .docs{grid-template-columns:1fr}
   section.blk{padding:36px 0}
   .blk-head h2{font-size:34px}
   .menu{display:none}
@@ -267,13 +265,7 @@ footer.site a{color:var(--muted)}
           <li><a href="#regolamento">Regolamento e statuto H.O.G.</a></li>
         </ul>
       </li>
-      <li>
-        <button class="open" aria-expanded="false" aria-controls="m-run">Run ed eventi <svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5"/></svg></button>
-        <ul class="sub" id="m-run" hidden>
-          <li><a href="#uscite">Calendario 2026<small>Prossime uscite e raduni</small></a></li>
-          <li><a href="#galleria">Galleria run<small>Foto divise per anno</small></a></li>
-        </ul>
-      </li>
+      <li><a href="#galleria">Galleria run</a></li>
       <li><a href="#news">News e avvisi</a></li>
       <li><a href="#iscriviti">Iscrizione</a></li>
       <li><a href="#contatti">Contatti</a></li>
@@ -292,9 +284,7 @@ footer.site a{color:var(--muted)}
       <details><summary>Il Chapter</summary>
         <a href="#chi-siamo">Chi siamo</a><a href="#direttivo">Direttivo</a><a href="#storia">La nostra storia</a><a href="#regolamento">Regolamento e statuto H.O.G.</a>
       </details>
-      <details><summary>Run ed eventi</summary>
-        <a href="#uscite">Calendario 2026</a><a href="#galleria">Galleria run</a>
-      </details>
+      <a class="lnk" href="#galleria">Galleria run</a>
       <a class="lnk" href="#news">News e avvisi</a>
       <a class="lnk" href="#iscriviti">Iscrizione</a>
       <a class="lnk" href="#contatti">Contatti</a>
@@ -333,16 +323,9 @@ footer.site a{color:var(--muted)}
     </div>
   </section>
 
-  <!-- RUN ED EVENTI -->
-  <section class="blk" id="uscite">
-    <div class="blk-head">
-      <h2>Calendario 2026</h2>
-      <p>Gli stessi eventi dell'app, senza dati dei soci. Iscrizioni e posti disponibili sono nell'area riservata.</p>
-    </div>
-    <div class="chips" role="group" aria-label="Filtra per tipo" id="filtri"></div>
-    <div class="evgrid" id="eventi"></div>
-
-    <h3 class="sub-t" id="galleria">Galleria run</h3>
+  <!-- GALLERIA RUN -->
+  <section class="blk" id="galleria">
+    <div class="blk-head"><h2>Galleria run</h2></div>
     <div class="chips" role="group" aria-label="Scegli l'anno" id="anni"></div>
     <div class="runs" id="runs"></div>
   </section>
@@ -450,42 +433,6 @@ function toggleMobile(force){
 burger.addEventListener("click", ()=>toggleMobile());
 mobile.addEventListener("click", e=>{ if(e.target.closest("a")) toggleMobile(false); });
 
-/* ---------- Eventi: su Aruba arrivano dal DB dell'app (solo campi pubblici) ---------- */
-const EVENTI = [
-  { data:"2026-11-08", titolo:"Run dei laghi: Orta e Mottarone", luogo:"Ritrovo piazza San Magno, Legnano", km:210, tipo:"Run", aperta:true },
-  { data:"2026-11-15", titolo:"Pranzo in Franciacorta", luogo:"Ritrovo casello A8 Legnano", km:240, tipo:"Run", aperta:false },
-  { data:"2026-11-29", titolo:"Cena sociale di fine stagione", luogo:"Legnano", km:0, tipo:"Evento sociale", aperta:false },
-  { data:"2026-12-13", titolo:"Toy run di Natale", luogo:"Ritrovo piazza San Magno, Legnano", km:60, tipo:"Run", aperta:true },
-  { data:"2027-01-17", titolo:"Motor Bike Expo", luogo:"Verona", km:330, tipo:"Raduno", aperta:true }
-];
-const fmtM = new Intl.DateTimeFormat("it-IT",{month:"short"});
-const fmtW = new Intl.DateTimeFormat("it-IT",{weekday:"short"});
-const tipi = ["Tutti", ...new Set(EVENTI.map(e=>e.tipo))];
-let filtro = "Tutti";
-function renderFiltri(){
-  document.getElementById("filtri").innerHTML = tipi.map(t =>
-    `<button class="chip" aria-pressed="${t===filtro}" data-t="${t}">${t}</button>`).join("");
-}
-function renderEventi(){
-  const list = EVENTI.filter(e => filtro==="Tutti" || e.tipo===filtro);
-  document.getElementById("eventi").innerHTML = list.length ? list.map(e => {
-    const d = new Date(e.data+"T12:00:00");
-    return `<article class="ev">
-      <div class="cal"><div class="m">${fmtM.format(d).replace(".","")}</div><div class="dd">${d.getDate()}</div><div class="wd">${fmtW.format(d).replace(".","")}</div></div>
-      <div>
-        <h3>${e.titolo}</h3>
-        <div class="meta">${e.luogo}${e.km?`, ${e.km} km`:""}</div>
-        <div class="tags"><span class="tag">${e.tipo}</span>${e.aperta?'<span class="tag ok">Aperto a tutti</span>':'<span class="tag amb">Solo soci</span>'}</div>
-        <a class="act" href="area-riservata/">Iscriviti dall'area riservata</a>
-      </div>
-    </article>`;
-  }).join("") : `<div class="empty">Nessun evento di questo tipo in calendario.</div>`;
-}
-document.getElementById("filtri").addEventListener("click", ev => {
-  const b = ev.target.closest(".chip"); if(!b) return;
-  filtro = b.dataset.t; renderFiltri(); renderEventi();
-});
-
 /* ---------- Galleria run per anno (segnaposto, poi foto vere) ---------- */
 const GALLERIA = {
   "2026": [["Run dei laghi","12 giugno"],["Europeo H.O.G.","luglio"],["Compleanno del chapter","settembre"],["Run delle Langhe","ottobre"]],
@@ -510,7 +457,7 @@ function renderOdo(km){
   document.getElementById("odo").innerHTML =
     [...s].map((c,i)=>`<span class="d${i===s.length-1?" last":""}">${c}</span>`).join("") + `<span class="unit">km</span>`;
 }
-renderFiltri(); renderEventi(); renderGalleria();
+renderGalleria();
 
 /* ---------- Pagine: home / direttivo ---------- */
 const pgHome = document.getElementById("home"), pgDir = document.getElementById("pg-direttivo");
