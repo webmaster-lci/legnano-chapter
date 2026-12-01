@@ -14,7 +14,7 @@ jobs:
           SB_URL: ${{ secrets.SUPABASE_URL }}
           SB_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          URL="${SB_URL%/}/rest/v1/docs?select=*&limit=1"
+          URL="${SB_URL%/}/rest/v1/keepalive?select=id&limit=1"
           echo "Chiamo: $URL"
           CODE=$(curl -s -o resp.txt -w "%{http_code}" "$URL" \
             -H "apikey: $SB_KEY" \
